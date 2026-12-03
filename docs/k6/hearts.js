@@ -1,6 +1,6 @@
 // 하트 몰림 부하 테스트 (k6)
 // 실행: k6 run -e BASE=http://localhost -e TARGET=1 -e USERS=200 docs/k6/hearts.js
-// 준비: 평가용 테스트 계정이 켜져 있어야 하고, USERS 수만큼 계정을 미리 만들어 둔다(아래 setup 이 회원가입을 시도).
+// 준비: 테스트 계정이 켜져 있어야 하고, USERS 수만큼 계정을 미리 만들어 둔다(아래 setup 이 회원가입을 시도).
 // 주의: 한 PC 에서 돌리면 같은 IP 계정 수 신호에 걸려 대부분 의심 하트(점수 0)로 처리된다. 응답 속도와 한도 검증용이다.
 // 확인할 값: http_req_duration p95, 한도 초과(409) 비율, 운영 화면 "반영 1번당 하트 수"
 import http from 'k6/http'

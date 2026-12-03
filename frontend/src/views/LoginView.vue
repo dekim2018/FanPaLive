@@ -77,7 +77,7 @@ onMounted(async () => {
 
     <div v-if="testAccounts.length" class="card stack">
       <!-- h1 다음 단계라 h2 로 두고, 보이는 크기는 기존 h3(16px)에 맞춘다 -->
-      <h2 style="font-size:16px">{{ tr('평가용 테스트 계정으로 바로 로그인') }}</h2>
+      <h2 style="font-size:16px">{{ tr('테스트 계정으로 바로 로그인') }}</h2>
       <p class="small muted" style="margin:0">
         {{ tr('방송 소유자와 다른 사용자의 권한 차이를 확인할 수 있도록 두 개의 계정을 준비했습니다.') }}
       </p>

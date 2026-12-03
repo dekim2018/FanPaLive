@@ -1,16 +1,23 @@
 # 팬파라이브 (FanPa Live)
 
-팬이 직접 하는 스포츠 **편파중계** 라이브 플랫폼입니다.
-브라우저만으로 PC 화면 공유 방송과 모바일 카메라 방송을 송출하고 다른 기기에서 실시간으로 시청하는 과제 기능 위에,
-종목과 구단/선수, 팬 등록, 하트 응원, 응원 랭킹, 후원 3종(방송자, 편파방, 구단 응원금), 경기 매치룸을 더했습니다.
+팬이 직접 **편파중계**하고 투표, 참여하는 스포츠 라이브 플랫폼입니다.
+별도 프로그램 설치 없이 브라우저만으로 PC 화면 공유 방송과 모바일 카메라 방송을 송출하고, 다른 기기에서 실시간으로 시청할 수 있습니다.
+그 위에 종목과 구단/선수, 팬 등록, 하트 응원, 응원 랭킹, 후원 3종(방송자, 편파방, 구단 응원금), 경기 매치룸을 더해 팬들이 함께 응원하는 공간으로 만들었습니다.
 
 백엔드는 Spring Boot 기반 MSA(Gateway + 4개 서비스), 각 서비스 내부는 헥사고날 구조(app / in / out / domain)로 구성했습니다.
 **전체 기능 목록과 확인 방법은 [docs/FEATURES.md](docs/FEATURES.md) 에 정리했습니다.**
 
-| 심사 안내 | 바로가기 |
+### 주요 특징
+
+- **브라우저만으로 라이브 방송**: WebRTC WHIP/WHEP 으로 PC 화면 공유(탭/시스템 소리 + 마이크)와 모바일 카메라를 저지연으로 송출하고 시청합니다.
+- **MSA + 헥사고날 구조**: 게이트웨이와 4개 서비스로 나누고 서비스마다 DB 를 분리했으며, 도메인 모델은 스프링 없이 단위 테스트합니다.
+- **안전한 결제 처리**: 토스페이먼츠 결제를 서버에서 승인·검증하고, 행 잠금 + 유니크 제약 + 멱등키로 중복 적립을 막으며, 결과를 모르는 결제는 다시 조회해서 확정합니다.
+- **실시간 응원**: 댓글, 후원, 알림을 SSE 로 바로 반영하고, Redis(Lua, Sorted Set, HyperLogLog, Streams)로 하트 한도, 응원 랭킹, 순시청자를 처리합니다.
+- **운영 관점**: 장애 실험 스크립트, 2GB 서버 메모리 예산, 녹화와 다시보기, 신고와 운영 제재까지 갖췄습니다.
+
+| 안내 | 바로가기 |
 | --- | --- |
 | 서비스 주소 | [서비스 주소](#서비스-주소) |
-| 시연 영상 (PC, 모바일 송출·시청·종료) | [시연 영상](#시연-영상) |
 | 테스트 계정 바로 로그인 | [테스트 계정](#테스트-계정) |
 | 실행 방법 (실행 환경, 환경변수 예시) | [실행 방법](#실행-방법) |
 | 기능 확인 (송출, 시청, 종료, 지원 환경) | [기능 확인 방법](#기능-확인-방법) |
@@ -20,25 +27,18 @@
 
 | 항목 | 값 |
 | --- | --- |
-| 서비스 URL | ⚠️ **(입력 필요: 실제 접속 URL)** |
+| 서비스 URL | [https://fanpalive.duckdns.org](https://fanpalive.duckdns.org) |
 | 배포 가이드 | [docs/DEPLOY.md](docs/DEPLOY.md) |
 
 로그인 없이 방송 목록과 시청이 가능하고, 방송 송출·댓글·후원은 아래 테스트 계정으로 바로 로그인해서 확인할 수 있습니다.
 카메라와 화면 공유는 브라우저 정책상 HTTPS 에서만 동작하므로, 휴대폰 송출은 위 HTTPS 주소로 확인해 주세요.
-
-## 시연 영상
-
-| 시연 | 링크 | 내용 |
-| --- | --- | --- |
-| PC 방송 | ⚠️ **(입력 필요: 영상 링크)** | PC 화면 공유 + 소리 + 마이크 송출 → 다른 기기 시청 → 방송 종료 |
-| 모바일 방송 | ⚠️ **(입력 필요: 영상 링크)** | 휴대폰 카메라 + 마이크 송출 → PC 시청 → 방송 종료 |
 
 ## 테스트 계정
 
 비밀번호 입력 없이 **원클릭 로그인**으로 바로 사용할 수 있습니다.
 
 1. 서비스 주소 접속 → 오른쪽 위 **로그인**
-2. 로그인 화면 아래 **평가용 테스트 계정으로 바로 로그인** 에서 계정 버튼 클릭
+2. 로그인 화면 아래 **테스트 계정으로 바로 로그인** 에서 계정 버튼 클릭
 
 | 버튼 | 아이디 | 용도 |
 | --- | --- | --- |
@@ -51,7 +51,7 @@
 - API 로 로그인할 때: `POST /api/auth/test-login` 에 `{"username":"tester1"}` ([인증 및 인가 확인](#인증-및-인가-확인) 예시 참고)
 
 > 테스트 계정 비밀번호는 `scripts/generate-env.sh` 가 무작위로 만들어 서버의 `.env` 에만 저장하고 문서에는 적지 않습니다.
-> 원클릭 로그인은 `TEST_ACCOUNTS_ENABLED=true` 일 때만 열리며, 평가가 끝나면 `false` 로 바꾸고 `docker compose up -d auth-service` 로 재시작해 닫습니다.
+> 원클릭 로그인은 `TEST_ACCOUNTS_ENABLED=true` 일 때만 열리며, 공개 시연을 마치면 `false` 로 바꾸고 `docker compose up -d auth-service` 로 재시작해 닫습니다.
 > 닫으면 이미 만들어진 테스트 계정도 비밀번호가 무작위로 바뀌어 로그인할 수 없습니다.
 
 ## 실행 방법
@@ -65,10 +65,10 @@
 | 브라우저 | [지원 환경](#지원-환경) 참고. 카메라/화면 공유는 HTTPS 또는 `localhost` 에서만 동작 |
 
 ```bash
-git clone https://github.com/dekim2018/LiveBroadcast.git
-cd LiveBroadcast
+git clone https://github.com/dekim2018/FanPaLive.git
+cd FanPaLive
 
-# 무작위 비밀 값으로 .env 생성 (로컬). 평가용 테스트 계정(원클릭 로그인)도 켜진 상태로 만들어진다.
+# 무작위 비밀 값으로 .env 생성 (로컬). 테스트 계정(원클릭 로그인)도 켜진 상태로 만들어진다.
 ./scripts/generate-env.sh
 # 운영 서버라면: ./scripts/generate-env.sh <도메인> <서버 공인 IP>
 
@@ -85,7 +85,7 @@ docker compose logs -f broadcast-service   # 기동 확인
 ### 2. 환경변수 예시 (`.env`)
 
 ```dotenv
-SITE_ADDRESS=http://localhost        # 운영: mylive.duckdns.org (도메인만 적으면 HTTPS 자동)
+SITE_ADDRESS=http://localhost        # 운영: fanpalive.duckdns.org (도메인만 적으면 HTTPS 자동)
 PUBLIC_HOST=127.0.0.1                # 운영: 서버 공인 IP (WebRTC 미디어 주소)
 COOKIE_SECURE=false                  # 운영(HTTPS): true
 
@@ -93,7 +93,7 @@ POSTGRES_PASSWORD=<랜덤>
 JWT_SECRET=<32바이트 이상 랜덤>
 INTERNAL_API_KEY=<랜덤>
 
-TEST_ACCOUNTS_ENABLED=true                # 평가용 원클릭 로그인 (generate-env.sh 가 켬, 평가 후 false)
+TEST_ACCOUNTS_ENABLED=true                # 테스트 계정 원클릭 로그인 (generate-env.sh 가 켬, 공개 시연 후 false)
 TEST_ACCOUNT_PASSWORD=<랜덤>               # 비우면 무작위 비밀번호, 원클릭 로그인만 가능
 
 TOSS_CLIENT_KEY=test_ck_...           # 토스페이먼츠 개발자센터 > API 키 > API 개별 연동 키(테스트)
@@ -108,7 +108,7 @@ STREAM_STALE_GRACE=3m
 | `PUBLIC_HOST` | MediaMTX 가 브라우저에 알려줄 WebRTC 후보 주소 |
 | `JWT_SECRET` | 모든 서비스가 공유하는 HS256 서명 키 |
 | `INTERNAL_API_KEY` | 서비스 간 내부 API, MediaMTX 훅 인증 키 |
-| `TEST_ACCOUNTS_ENABLED` | 평가용 테스트 계정과 원클릭 로그인. 아이디만으로 로그인되므로 평가 기간에만 켬 (`.env` 가 없을 때 기본값 false) |
+| `TEST_ACCOUNTS_ENABLED` | 테스트 계정과 원클릭 로그인. 아이디만으로 로그인되므로 공개 시연 기간에만 켬 (`.env` 가 없을 때 기본값 false) |
 | `TEST_ACCOUNT_PASSWORD` | 테스트 계정 비밀번호. 바꾸면 재시작할 때 기존 테스트 계정 비밀번호도 바뀜 |
 | `TOSS_*` | 토스페이먼츠 테스트 키. 비어 있으면 후원 버튼이 비활성화됨 |
 
@@ -143,7 +143,7 @@ cd frontend && npm install && npm run dev
 
 ### ErrDeck 으로 모니터링(로컬)
 
-같은 사람이 만든 모니터링 서비스 ErrDeck 에 에러, 서비스 사이 추적, 지표를 보낼 수 있다. 기본으로 꺼져 있다. 방법은 [docs/ERRDECK.md](docs/ERRDECK.md).
+직접 만든 모니터링 서비스 ErrDeck 에 에러, 서비스 사이 추적, 지표를 보낼 수 있습니다. 기본으로 꺼져 있으며, 방법은 [docs/ERRDECK.md](docs/ERRDECK.md) 에 있습니다.
 
 ## 기능 확인 방법
 
@@ -242,20 +242,20 @@ docker compose restart
 
 재시작 후에도 방송 목록, 댓글, 후원 내역, 녹화 목록이 그대로 조회됩니다.
 
-## 구현 범위
+## 주요 기능
 
-| 구분 | 요구사항 | 구현 내용 |
+| 영역 | 기능 | 구현 내용 |
 | --- | --- | --- |
-| 필수 | PC 라이브 방송 | `getDisplayMedia` 화면 공유 + 탭/시스템 소리 + 마이크를 Web Audio 로 합쳐 WHIP 으로 송출 |
-| 필수 | 모바일 라이브 방송 | `getUserMedia` 카메라 + 마이크 송출, 전면/후면 카메라 전환 |
-| 필수 | 방송 관리 및 시청 | 방송 CRUD, 목록/상세, WHEP 저지연 시청, READY/LIVE/ENDED 상태 관리, PostgreSQL 영구 저장 |
-| 필수 | 인증 및 인가 | 회원가입/로그인/로그아웃, JWT(Access) + HttpOnly 쿠키(Refresh, Rotation), 로그아웃 시 Redis 블랙리스트, 서버측 소유자 검증 |
-| 선택 | 댓글 | 방송별 댓글 CRUD, 작성자 검증, SSE 로 실시간 반영 |
-| 선택 | 도네이션 | 토스페이먼츠 테스트 결제, 서버 승인 및 금액/주문/대상 검증, 행 잠금 + 유니크 제약 + 멱등키로 중복 적립 방지, 방송별 내역과 합계, 웹훅 처리 |
-| 선택 | 녹화 및 다시보기 | MediaMTX 자동 녹화(fMP4), 녹화 메타데이터와 저장 위치 DB 저장, 목록/상세/재생 |
-| 추가 | 팬파라이브 | 편파중계(방송 응원팀), 종목/리그/구단/선수, 팬 등록, 하트와 응원 랭킹, 후원 3종, 결제 결과 모름(UNKNOWN) 처리와 결제 대사, 순시청자(HyperLogLog), 매치룸 응원 게이지, 신청과 운영자 승인. [docs/FEATURES.md](docs/FEATURES.md) |
-| 추가 | 기획안 6장 | 응원팀 방송 알림(SSE), 팬 등급과 업적 배지, 승부 예측(무료 포인트), 하이라이트 클립, 시즌 명예의 전당, 스트리머 순위, 경기 일정 가져오기(CSV), 신고와 운영 제재, 영어 화면 |
-| 추가 | 운영 | 장애 실험 스크립트 4종, 2GB 서버 메모리 예산(`docker-compose.small.yml`) |
+| 방송 | PC 라이브 방송 | `getDisplayMedia` 화면 공유 + 탭/시스템 소리 + 마이크를 Web Audio 로 합쳐 WHIP 으로 송출 |
+| 방송 | 모바일 라이브 방송 | `getUserMedia` 카메라 + 마이크 송출, 전면/후면 카메라 전환 |
+| 방송 | 방송 관리 및 시청 | 방송 CRUD, 목록/상세, WHEP 저지연 시청, READY/LIVE/ENDED 상태 관리, PostgreSQL 영구 저장 |
+| 방송 | 녹화 및 다시보기 | MediaMTX 자동 녹화(fMP4), 녹화 메타데이터와 저장 위치 DB 저장, 목록/상세/재생, 하이라이트 클립 |
+| 계정 | 인증 및 인가 | 회원가입/로그인/로그아웃, JWT(Access) + HttpOnly 쿠키(Refresh, Rotation), 로그아웃 시 Redis 블랙리스트, 서버측 소유자 검증 |
+| 소통 | 댓글 | 방송별 댓글 CRUD, 작성자 검증, SSE 로 실시간 반영 |
+| 결제 | 후원 | 토스페이먼츠 테스트 결제, 서버 승인 및 금액/주문/대상 검증, 행 잠금 + 유니크 제약 + 멱등키로 중복 적립 방지, 방송별 내역과 합계, 웹훅 처리 |
+| 팬 응원 | 팬파라이브 | 편파중계(방송 응원팀), 종목/리그/구단/선수, 팬 등록, 하트와 응원 랭킹, 후원 3종, 결제 결과 모름(UNKNOWN) 처리와 결제 대사, 순시청자(HyperLogLog), 매치룸 응원 게이지, 신청과 운영자 승인. [docs/FEATURES.md](docs/FEATURES.md) |
+| 팬 응원 | 참여 기능 | 응원팀 방송 알림(SSE), 팬 등급과 업적 배지, 승부 예측(무료 포인트), 시즌 명예의 전당, 스트리머 순위, 경기 일정 가져오기(CSV), 신고와 운영 제재, 영어 화면 |
+| 운영 | 안정성 | 장애 실험 스크립트 4종, 2GB 서버 메모리 예산(`docker-compose.small.yml`), ErrDeck 모니터링 연결(선택) |
 
 ## 아키텍처
 
@@ -361,7 +361,7 @@ sequenceDiagram
 ## 프로젝트 구조
 
 ```
-LiveBroadcast
+FanPaLive
 ├── common/                    # 서비스 공통: JWT 검증, 로그아웃 블랙리스트, 내부 API 키 필터, 예외 응답
 ├── gateway/                   # Spring Cloud Gateway
 ├── auth-service/
@@ -480,4 +480,3 @@ com.livebroadcast.broadcast
 | [WHIP RFC 9725](https://www.rfc-editor.org/rfc/rfc9725), [WHEP draft](https://datatracker.ietf.org/doc/draft-ietf-wish-whep/) | 송출/시청 시그널링 규격 | - |
 
 WHIP/WHEP 브라우저 클라이언트(`frontend/src/lib/whip.js`, `whep.js`)는 위 규격과 MediaMTX 문서를 참고해 직접 작성했습니다.
-이 프로젝트는 AI 개발 도구(Claude)의 도움을 받아 작성했습니다.
