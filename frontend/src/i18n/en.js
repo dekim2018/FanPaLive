@@ -702,7 +702,7 @@ export default {
   "편파중계": "Fan stream",
   "편파중계 만들기": "Create a fan stream",
   "편파중계 시작하기": "Start a fan stream",
-  "평가용 테스트 계정으로 바로 로그인": "Log in with a test account",
+  "테스트 계정으로 바로 로그인": "Log in with a test account",
   "포함": "included",
   "프리미어리그": "Premier League",
   "하이라이트": "Highlights",

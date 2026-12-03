@@ -35,4 +35,4 @@ sed -i.bak \
   .env
 rm -f .env.bak
 echo ".env 생성 완료. TOSS_CLIENT_KEY, TOSS_SECRET_KEY 는 직접 입력하세요."
-echo "평가용 테스트 계정(원클릭 로그인)이 켜져 있습니다. 평가가 끝나면 TEST_ACCOUNTS_ENABLED=false 로 바꾸고 auth-service 를 재시작하세요."
+echo "테스트 계정(원클릭 로그인)이 켜져 있습니다. 공개 시연을 마치면 TEST_ACCOUNTS_ENABLED=false 로 바꾸고 auth-service 를 재시작하세요."

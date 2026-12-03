@@ -47,7 +47,7 @@ public class User {
         return new User(id, username, newPasswordHash, nickname, role, createdAt);
     }
 
-    /** 역할만 바꾼 회원 (평가용 관리자 계정 준비에 사용) */
+    /** 역할만 바꾼 회원 (테스트용 운영자 계정 준비에 사용) */
     public User withRole(Role newRole) {
         return new User(id, username, passwordHash, nickname, newRole, createdAt);
     }
